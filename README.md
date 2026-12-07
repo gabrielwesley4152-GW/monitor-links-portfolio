@@ -56,4 +56,6 @@ Depois, ajuste os IPs em `config/alvos.yml` e os equipamentos em `config/meraki.
 
 ---
 
+Quer um sistema parecido para a sua empresa? **[Fale comigo](mailto:gabrielwesley4152@gmail.com)**: me conte o problema e eu digo como resolveria.
+
 Desenvolvido por **Gabriel Wesley**: sistemas sob medida, automação e monitoramento. Veja outros projetos no [meu perfil](https://github.com/gabrielwesley4152-GW).
