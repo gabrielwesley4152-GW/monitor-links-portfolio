@@ -1,0 +1,18 @@
+# Segredos — nunca versionar
+config/meraki_api_key.txt
+config/smtp_senha.txt
+provisioning/alerting/contatos.yml
+.env
+
+# Binários baixados pelo instalar.ps1 e dados gerados (Prometheus/Grafana)
+bin/
+data/
+
+# Python / sistema
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

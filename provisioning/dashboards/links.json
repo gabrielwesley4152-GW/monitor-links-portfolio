@@ -1,0 +1,1174 @@
+{
+  "uid": "links",
+  "title": "Links das unidades",
+  "description": "Pergunta da tela: algum link esta com problema agora?",
+  "tags": [
+    "links",
+    "rede"
+  ],
+  "timezone": "browser",
+  "refresh": "30s",
+  "time": {
+    "from": "now-12h",
+    "to": "now"
+  },
+  "schemaVersion": 39,
+  "graphTooltip": 1,
+  "editable": true,
+  "templating": {
+    "list": [
+      {
+        "name": "unidade",
+        "label": "Unidade",
+        "type": "query",
+        "hide": 2,
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": {
+          "query": "query_result(max by(unidade) (probe_success{job=\"links\",unidade!~\"Monitor|AL\"}) or max by(unidade) (meraki_uplink_ativo))",
+          "refId": "V",
+          "qryType": 3
+        },
+        "definition": "unidades ativas",
+        "regex": "/unidade=\"([^\"]+)\"/",
+        "refresh": 2,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      }
+    ]
+  },
+  "annotations": {
+    "list": [
+      {
+        "name": "Annotations & Alerts",
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": false,
+        "hide": true,
+        "iconColor": "#e5566f",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 3
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "# Links das unidades\n\nNormal em cinza; problema em cor."
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 3
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by(texto) (label_join(label_replace(label_join(ALERTS{alertstate=\"firing\"}, \"linha\", \" \", \"unidade\", \"link\"), \"linha\", \"$1 VPN\", \"linha\", \"(.+) Principal\"), \"texto\", \": \", \"linha\", \"alarme\")) or on() label_replace(vector(0) unless on() count(ALERTS{alertstate=\"firing\"}), \"texto\", \"Nenhum alarme ativo\", \"\", \"\")",
+          "legendFormat": "{{texto}}",
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "name",
+        "wideLayout": true,
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "showPercentChange": false,
+        "text": {
+          "titleSize": 15,
+          "valueSize": 15
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#8a8c92",
+                "value": null
+              },
+              {
+                "color": "#e5566f",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "Agora",
+      "description": "WAN1 e WAN2 medidas pelo proprio Meraki de cada unidade (ate 8.8.8.8). Uso = enviado + recebido, media de 5 min. VPN = ping daqui ate a unidade. Clique na unidade para abrir o MX no Meraki.",
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 24,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "N1",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by(unidade, w1) (label_replace(meraki_uplink_info{uplink=\"wan1\"}, \"w1\", \"$1\", \"link\", \"(.*)\"))",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "S1",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by(unidade) ((meraki_uplink_info{uplink=\"wan1\",status=\"active\"} * 0) or (meraki_uplink_info{uplink=\"wan1\",status=\"ready\"} * 0 + 1) or (meraki_uplink_info{uplink=\"wan1\"} * 0 + 4) or ((max without(destino) (meraki_uplink_latencia_5m_milissegundos{uplink=\"wan1\"}) > 150) * 0 + 2) or ((max without(destino) (meraki_uplink_perda_5m_percent{uplink=\"wan1\"}) > 10) * 0 + 3))",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "L1",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by(unidade) (meraki_uplink_latencia_5m_milissegundos{uplink=\"wan1\"})",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "U1",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by(unidade) (meraki_uplink_recebido_bps{uplink=\"wan1\"} + on(unidade, link, uplink, serial) meraki_uplink_enviado_bps{uplink=\"wan1\"})",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "N2",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by(unidade, w2) (label_replace(meraki_uplink_info{uplink=\"wan2\"}, \"w2\", \"$1\", \"link\", \"(.*)\"))",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "S2",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by(unidade) ((meraki_uplink_info{uplink=\"wan2\",status=\"active\"} * 0) or (meraki_uplink_info{uplink=\"wan2\",status=\"ready\"} * 0 + 1) or (meraki_uplink_info{uplink=\"wan2\"} * 0 + 4) or ((max without(destino) (meraki_uplink_latencia_5m_milissegundos{uplink=\"wan2\"}) > 150) * 0 + 2) or ((max without(destino) (meraki_uplink_perda_5m_percent{uplink=\"wan2\"}) > 10) * 0 + 3))",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "L2",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by(unidade) (meraki_uplink_latencia_5m_milissegundos{uplink=\"wan2\"})",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "U2",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by(unidade) (meraki_uplink_recebido_bps{uplink=\"wan2\"} + on(unidade, link, uplink, serial) meraki_uplink_enviado_bps{uplink=\"wan2\"})",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "V",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by(unidade) (avg_over_time((probe_icmp_duration_seconds{job=\"links\",unidade!~\"Monitor|AL\",phase=\"rtt\"} and on(instance) probe_success == 1)[5m:15s]) * 1000) or on(unidade) (max by(unidade) (max_over_time(probe_success{job=\"links\",unidade!~\"Monitor|AL\"}[1m])) == 0) * 0 - 1",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "X",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by(unidade, url) (meraki_dispositivo_info)",
+          "format": "table",
+          "instant": true
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Value #N1": true,
+              "Value #N2": true,
+              "Value #X": true
+            },
+            "indexByName": {
+              "unidade": 0,
+              "w1": 1,
+              "Value #S1": 2,
+              "Value #L1": 3,
+              "Value #U1": 4,
+              "w2": 5,
+              "Value #S2": 6,
+              "Value #L2": 7,
+              "Value #U2": 8,
+              "Value #V": 9,
+              "url": 10
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "unidade"
+              }
+            ]
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "md",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "-",
+          "custom": {
+            "align": "right",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "unidade"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Unidade"
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 90
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Abrir este MX no Meraki",
+                    "url": "${__data.fields.url}",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "w1"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "WAN1"
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value #S1"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Situacao"
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 135
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Ativo",
+                        "color": "text",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "Reserva",
+                        "color": "#8a8c92",
+                        "index": 1
+                      },
+                      "2": {
+                        "text": "Latencia alta",
+                        "color": "#d9a441",
+                        "index": 2
+                      },
+                      "3": {
+                        "text": "Perda de pacotes",
+                        "color": "#d9a441",
+                        "index": 3
+                      },
+                      "4": {
+                        "text": "Fora do ar",
+                        "color": "#e5566f",
+                        "index": 4
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value #L1"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Latencia"
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value #U1"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Uso"
+              },
+              {
+                "id": "unit",
+                "value": "bps"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "w2"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "WAN2"
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value #S2"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Situacao "
+              },
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 135
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Ativo",
+                        "color": "text",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "Reserva",
+                        "color": "#8a8c92",
+                        "index": 1
+                      },
+                      "2": {
+                        "text": "Latencia alta",
+                        "color": "#d9a441",
+                        "index": 2
+                      },
+                      "3": {
+                        "text": "Perda de pacotes",
+                        "color": "#d9a441",
+                        "index": 3
+                      },
+                      "4": {
+                        "text": "Fora do ar",
+                        "color": "#e5566f",
+                        "index": 4
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value #L2"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Latencia "
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value #U2"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Uso "
+              },
+              {
+                "id": "unit",
+                "value": "bps"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value #V"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "VPN (daqui)"
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "sem resposta",
+                        "color": "#e5566f",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "url"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "type": "state-timeline",
+      "title": "Ultimas horas, a cada 5 minutos",
+      "description": "Cinza: normal. Amarelo: perdeu mais de 10% dos pings. Vermelho: ficou sem resposta.",
+      "gridPos": {
+        "x": 0,
+        "y": 10,
+        "w": 24,
+        "h": 10
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "interval": "5m",
+      "maxDataPoints": 300,
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by(linha) (label_replace(label_join(avg_over_time(probe_success{job=\"links\",unidade!~\"Monitor|AL\"}[$__interval]) * min_over_time(max_over_time(probe_success{job=\"links\",unidade!~\"Monitor|AL\"}[1m])[$__interval:1m]), \"linha\", \" \", \"unidade\", \"link\"), \"linha\", \"$1 VPN\", \"linha\", \"(.+) Principal\") or label_replace(label_join(avg_over_time(((1 - max without(destino) (meraki_uplink_perda_5m_percent) / 100) * meraki_uplink_ativo)[$__interval:1m]), \"linha\", \" \", \"unidade\", \"link\"), \"linha\", \"$1 VPN\", \"linha\", \"(.+) Principal\")) and on(linha) max by(linha) (label_replace(label_join(probe_success{job=\"links\",unidade!~\"Monitor|AL\"}, \"linha\", \" \", \"unidade\", \"link\"), \"linha\", \"$1 VPN\", \"linha\", \"(.+) Principal\") or label_replace(label_join(meraki_uplink_ativo, \"linha\", \" \", \"unidade\", \"link\"), \"linha\", \"$1 VPN\", \"linha\", \"(.+) Principal\"))",
+          "legendFormat": "{{linha}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {}
+        }
+      ],
+      "options": {
+        "mergeValues": true,
+        "showValue": "never",
+        "alignValue": "left",
+        "rowHeight": 0.7,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "fillOpacity": 100,
+            "lineWidth": 0
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "range",
+              "options": {
+                "from": 0.9,
+                "to": 1,
+                "result": {
+                  "text": "Normal",
+                  "color": "#34353a",
+                  "index": 0
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 0.001,
+                "to": 0.9,
+                "result": {
+                  "text": "Perda acima de 10%",
+                  "color": "#d9a441",
+                  "index": 1
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 0,
+                "to": 0.001,
+                "result": {
+                  "text": "Fora do ar",
+                  "color": "#e5566f",
+                  "index": 2
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#e5566f",
+                "value": null
+              },
+              {
+                "color": "#d9a441",
+                "value": 0.001
+              },
+              {
+                "color": "#34353a",
+                "value": 0.9
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Latencia $unidade",
+      "description": "Azul: WAN1. Branco: WAN2 (as duas medidas pelo Meraki ate 8.8.8.8). Cinza tracejado: ping pela VPN ate a unidade.",
+      "repeat": "unidade",
+      "repeatDirection": "h",
+      "maxPerRow": 4,
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 6,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "interval": "2m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by(link) (meraki_uplink_latencia_5m_milissegundos{unidade=\"$unidade\",uplink=\"wan1\"})",
+          "legendFormat": "{{link}}"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by(link) (meraki_uplink_latencia_5m_milissegundos{unidade=\"$unidade\",uplink=\"wan2\"})",
+          "legendFormat": "{{link}}"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max(avg_over_time((probe_icmp_duration_seconds{job=\"links\",unidade!~\"Monitor|AL\",phase=\"rtt\",unidade=\"$unidade\"} and on(instance) probe_success == 1)[$__interval:15s]) * 1000)",
+          "legendFormat": "VPN"
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "decimals": 0,
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#4a8ad6"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "spanNulls": false,
+            "axisBorderShow": false,
+            "axisSoftMin": 0
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f2f2f3"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8a8c92"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    4,
+                    4
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "type": "table",
+      "title": "Alarmes no periodo",
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 24,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by(linha, alarme) (label_replace(label_join(changes(ALERTS_FOR_STATE[$__range]) + 1, \"linha\", \" \", \"unidade\", \"link\"), \"linha\", \"$1 VPN\", \"linha\", \"(.+) Principal\")) and on(linha, alarme) count by(linha, alarme) (label_replace(label_join(count_over_time(ALERTS{alertstate=\"firing\"}[$__range]), \"linha\", \" \", \"unidade\", \"link\"), \"linha\", \"$1 VPN\", \"linha\", \"(.+) Principal\"))",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by(linha, alarme) (label_replace(label_join(count_over_time(ALERTS{alertstate=\"firing\"}[$__range]), \"linha\", \" \", \"unidade\", \"link\"), \"linha\", \"$1 VPN\", \"linha\", \"(.+) Principal\")) * 15",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by(linha, alarme) (label_replace(label_join(max_over_time(timestamp(ALERTS{alertstate=\"firing\"})[$__range:1m]), \"linha\", \" \", \"unidade\", \"link\"), \"linha\", \"$1 VPN\", \"linha\", \"(.+) Principal\")) * 1000",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by(linha, alarme) (label_replace(label_join(ALERTS{alertstate=\"firing\"}, \"linha\", \" \", \"unidade\", \"link\"), \"linha\", \"$1 VPN\", \"linha\", \"(.+) Principal\"))",
+          "format": "table",
+          "instant": true
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "filterByValue",
+          "options": {
+            "type": "include",
+            "match": "any",
+            "filters": [
+              {
+                "fieldName": "Value #B",
+                "config": {
+                  "id": "greater",
+                  "options": {
+                    "value": 0
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "linha": 0,
+              "alarme": 1,
+              "Value #D": 2,
+              "Value #C": 3,
+              "Value #A": 4,
+              "Value #B": 5
+            },
+            "renameByName": {
+              "linha": "Link",
+              "alarme": "Alarme",
+              "Value #D": "Agora",
+              "Value #C": "Ultima vez",
+              "Value #A": "Ocorrencias",
+              "Value #B": "Tempo em alarme"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Ultima vez",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "md",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": ""
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Nenhum alarme no periodo",
+          "custom": {
+            "align": "right",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Link"
+            },
+            "properties": [
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 170
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Alarme"
+            },
+            "properties": [
+              {
+                "id": "custom.align",
+                "value": "left"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Agora"
+            },
+            "properties": [
+              {
+                "id": "custom.align",
+                "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 130
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "Encerrado",
+                        "color": "#8a8c92",
+                        "index": 0
+                      }
+                    }
+                  },
+                  {
+                    "type": "value",
+                    "options": {
+                      "1": {
+                        "text": "Ativo",
+                        "color": "#e5566f",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Ocorrencias"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tempo em alarme"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dtdurations"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Ultima vez"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsLocal"
+              },
+              {
+                "id": "custom.width",
+                "value": 190
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" width="1920" height="1080">
+  <rect width="1920" height="1080" fill="#111217"/>
+  <!-- a mesma linha de pulso do logo, grande e discreta, atravessando a tela -->
+  <polyline points="0,640 620,640 760,420 900,860 1040,520 1130,640 1920,640" fill="none" stroke="#1d2433" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

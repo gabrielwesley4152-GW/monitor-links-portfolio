@@ -1,0 +1,24 @@
+# ============================================================
+#  LIMITE DE LATENCIA POR UNIDADE (ms)
+#  O alerta "Latencia alta" dispara quando a media de 5 min passa deste valor.
+#  Unidade sem linha aqui usa o padrao de 150 ms.
+#  Base medida em 13/11/2026 (100 pings, PC no Wi-Fi):
+#    AL ~6 ms | PE ~37 ms | CE ~139 ms | BA ~151 ms
+#  Depois de editar: rode parar.ps1 e iniciar.ps1 (ou espere o Prometheus reiniciar).
+# ============================================================
+
+groups:
+  - name: limites
+    rules:
+
+      - record: link_limite_latencia_ms
+        expr: vector(250)
+        labels: { instance: '192.168.2.254' }   # CE
+
+      - record: link_limite_latencia_ms
+        expr: vector(250)
+        labels: { instance: '192.168.3.254' }   # BA
+
+      - record: link_limite_latencia_ms
+        expr: vector(100)
+        labels: { instance: '192.168.4.254' }   # PE

@@ -1,0 +1,77 @@
+{{ Subject .Subject .TemplateData "{{ .Title }}" }}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor de Links</title>
+</head>
+<body style="margin:0;padding:0;background:#f4f5f7;font-family:'Segoe UI',Arial,Helvetica,sans-serif;color:#111111;">
+{{ $firing := len .Alerts.Firing }}{{ $resolved := len .Alerts.Resolved }}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f5f7;">
+<tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#ffffff;border:1px solid #e3e5e8;border-radius:8px;">
+
+  <!-- faixa de estado -->
+  <tr><td style="height:6px;line-height:6px;font-size:0;border-radius:8px 8px 0 0;background:{{ if $firing }}#c4242a{{ else }}#247b50{{ end }};">&nbsp;</td></tr>
+
+  <!-- cabecalho -->
+  <tr><td style="padding:22px 28px 6px 28px;">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+      <td style="width:22px;height:22px;background:#4a8ad6;border-radius:5px;font-size:0;line-height:0;">&nbsp;</td>
+      <td style="padding-left:10px;font-size:13px;color:#5f6368;">Monitor de Links &middot; Empresa</td>
+    </tr></table>
+  </td></tr>
+  <tr><td style="padding:10px 28px 4px 28px;font-size:22px;font-weight:600;line-height:1.3;color:#111111;">
+    {{ if and $firing $resolved }}{{ $firing }} alarme(s) ativo(s), {{ $resolved }} normalizado(s)
+    {{ else if $firing }}{{ if eq $firing 1 }}Alarme ativo{{ else }}{{ $firing }} alarmes ativos{{ end }}
+    {{ else }}{{ if eq $resolved 1 }}Alarme normalizado{{ else }}{{ $resolved }} alarmes normalizados{{ end }}{{ end }}
+  </td></tr>
+
+  {{ if $firing }}{{ range .Alerts.Firing }}
+  <!-- alarme ativo -->
+  <tr><td style="padding:14px 28px 0 28px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #f1c8cb;border-radius:6px;background:#fff8f8;">
+      <tr><td style="padding:14px 16px 4px 16px;">
+        <span style="display:inline-block;padding:2px 8px;border-radius:10px;background:#ffedea;color:#831c1e;font-size:12px;font-weight:600;">ATIVO</span>
+        {{ with .Labels.unidade }}<span style="font-size:13px;color:#5f6368;padding-left:8px;">{{ . }}{{ end }}{{ with .Labels.link }} &middot; {{ . }}{{ end }}{{ if .Labels.unidade }}</span>{{ end }}
+      </td></tr>
+      <tr><td style="padding:4px 16px 4px 16px;font-size:16px;font-weight:600;color:#111111;">
+        {{ if .Annotations.summary }}{{ .Annotations.summary }}{{ else }}{{ .Labels.alertname }}{{ end }}
+      </td></tr>
+      <tr><td style="padding:2px 16px 14px 16px;font-size:13px;color:#5f6368;">
+        Desde {{ .StartsAt.Local.Format "02/01/2006" }} &agrave;s {{ .StartsAt.Local.Format "15:04" }}
+      </td></tr>
+    </table>
+  </td></tr>
+  {{ end }}{{ end }}
+
+  {{ if $resolved }}{{ range .Alerts.Resolved }}
+  <!-- alarme normalizado -->
+  <tr><td style="padding:14px 28px 0 28px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #cfe9da;border-radius:6px;background:#f6fcf8;">
+      <tr><td style="padding:14px 16px 4px 16px;">
+        <span style="display:inline-block;padding:2px 8px;border-radius:10px;background:#dcfae5;color:#04250e;font-size:12px;font-weight:600;">NORMALIZADO</span>
+        {{ with .Labels.unidade }}<span style="font-size:13px;color:#5f6368;padding-left:8px;">{{ . }}{{ end }}{{ with .Labels.link }} &middot; {{ . }}{{ end }}{{ if .Labels.unidade }}</span>{{ end }}
+      </td></tr>
+      <tr><td style="padding:4px 16px 4px 16px;font-size:16px;font-weight:600;color:#111111;">
+        {{ if .Annotations.summary }}{{ .Annotations.summary }}{{ else }}{{ .Labels.alertname }}{{ end }}
+      </td></tr>
+      <tr><td style="padding:2px 16px 14px 16px;font-size:13px;color:#5f6368;">
+        De {{ .StartsAt.Local.Format "02/01 15:04" }} at&eacute; {{ .EndsAt.Local.Format "02/01/2006" }} &agrave;s {{ .EndsAt.Local.Format "15:04" }}
+      </td></tr>
+    </table>
+  </td></tr>
+  {{ end }}{{ end }}
+
+  <tr><td style="height:22px;line-height:22px;font-size:0;">&nbsp;</td></tr>
+
+  <!-- rodape -->
+  <tr><td style="padding:14px 28px;border-top:1px solid #eeeeee;font-size:12px;color:#6b6b6b;">
+    Mensagem autom&aacute;tica do Monitor de Links. Voc&ecirc; recebe porque est&aacute; na lista de alertas desta unidade.
+  </td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>

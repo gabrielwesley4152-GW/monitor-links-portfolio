@@ -1,0 +1,10 @@
+{{ Subject .Subject .TemplateData "{{ .Title }}" }}MONITOR DE LINKS - EMPRESA
+{{ range .Alerts.Firing }}
+[ATIVO] {{ with .Labels.unidade }}{{ . }}{{ end }}{{ with .Labels.link }} - {{ . }}{{ end }}
+{{ if .Annotations.summary }}{{ .Annotations.summary }}{{ else }}{{ .Labels.alertname }}{{ end }}
+Desde {{ .StartsAt.Local.Format "02/01/2006 15:04" }}
+{{ end }}{{ range .Alerts.Resolved }}
+[NORMALIZADO] {{ with .Labels.unidade }}{{ . }}{{ end }}{{ with .Labels.link }} - {{ . }}{{ end }}
+{{ if .Annotations.summary }}{{ .Annotations.summary }}{{ else }}{{ .Labels.alertname }}{{ end }}
+De {{ .StartsAt.Local.Format "02/01 15:04" }} ate {{ .EndsAt.Local.Format "02/01/2006 15:04" }}
+{{ end }}

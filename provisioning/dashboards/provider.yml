@@ -1,0 +1,9 @@
+apiVersion: 1
+providers:
+  - name: links
+    folder: Links
+    type: file
+    allowUiUpdates: true
+    options:
+      path: $__env{MONITOR_HOME}/provisioning/dashboards
+      foldersFromFilesStructure: false

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Monitor de Links">
+  <rect width="64" height="64" rx="14" fill="#4a8ad6"/>
+  <polyline points="9,35 22,35 27,22 34,46 40,28 44,35 55,35" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,127 @@
+apiVersion: 1
+
+# ============================================================
+#  NAO coloque limites aqui.
+#  Quem decide se ha alarme e o Prometheus (config\alarmes.yml e config\limites.yml).
+#  Estas regras so repassam os alarmes ativos do Prometheus para o e-mail,
+#  trazendo junto o valor medido para a mensagem.
+# ============================================================
+
+groups:
+  - orgId: 1
+    name: links
+    folder: Links
+    interval: 30s
+    rules:
+
+      - uid: link-fora
+        title: Link FORA
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: KeepLast
+        labels: { severidade: critica }
+        annotations:
+          __dashboardUid__: links
+          __panelId__: '4'
+          summary: 'LINK FORA: {{ $labels.unidade }} ({{ $labels.link }}) - {{ $labels.instance }} sem resposta ha mais de 1 minuto'
+        data:
+          - refId: A
+            relativeTimeRange: { from: 120, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: max_over_time(probe_success{job="links"}[1m]) and on(instance) ALERTS{alertname="LinkFora",alertstate="firing"}
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [-1] }
+
+      - uid: link-perda
+        title: Perda de pacotes
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: KeepLast
+        labels: { severidade: alta }
+        annotations:
+          __dashboardUid__: links
+          __panelId__: '4'
+          summary: 'PERDA DE PACOTES: {{ $labels.unidade }} ({{ $labels.link }}) com {{ printf "%.1f" $values.A.Value }}% de perda nos ultimos 5 min'
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: (1 - avg_over_time(probe_success{job="links"}[5m])) * 100 and on(instance) ALERTS{alertname="PerdaPacotes",alertstate="firing"}
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [-1] }
+
+      - uid: link-operadora
+        title: Link da operadora
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: KeepLast
+        labels: { severidade: alta }
+        annotations:
+          __dashboardUid__: links
+          __panelId__: '7'
+          summary: '{{ $labels.alarme }}: {{ $labels.unidade }} - link {{ $labels.link }} (medido pelo Meraki)'
+        data:
+          - refId: A
+            relativeTimeRange: { from: 120, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: max by(unidade, link, alarme) (ALERTS{alertstate="firing",alertname=~"Uplink.*|Meraki.*|Monitor.*"})
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [-1] }
+
+      - uid: link-latencia
+        title: Latencia alta
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: KeepLast
+        labels: { severidade: media }
+        annotations:
+          __dashboardUid__: links
+          __panelId__: '4'
+          summary: 'LATENCIA ALTA: {{ $labels.unidade }} ({{ $labels.link }}) com {{ printf "%.0f" $values.A.Value }} ms de media nos ultimos 5 min'
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: avg_over_time((probe_icmp_duration_seconds{job="links",phase="rtt"} and on(instance) probe_success == 1)[5m:15s]) * 1000 and on(instance) ALERTS{alertname="LatenciaAlta",alertstate="firing"}
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [-1] }

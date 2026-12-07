@@ -1,0 +1,100 @@
+# ============================================================
+#  ALARMES - UNICO LUGAR ONDE FICAM OS LIMITES
+#  O Prometheus decide aqui quando ha alarme; o Grafana so le estes alarmes
+#  e manda o e-mail (provisioning\alerting\regras.yml nao tem limites).
+#  Limite de latencia por unidade: config\limites.yml
+#  Depois de editar: recarregar-regras.ps1 (nao precisa reiniciar).
+#  keep_firing_for: o alarme so "normaliza" depois de ficar estavel (evita e-mails repetidos).
+# ============================================================
+
+groups:
+  # ---- O proprio monitor esta sem rede? ----
+  # Se a rede deste PC cair (o gateway local nao responde) ou TODAS as unidades
+  # pararem de responder ao mesmo tempo, o problema e aqui, nao nas unidades.
+  - name: monitor
+    interval: 15s
+    rules:
+      - record: monitor_sem_rede
+        expr: >-
+          (max(max_over_time(probe_success{job="links",unidade="Monitor"}[1m])) == 0) * 0 + 1
+          or
+          (max(max_over_time(probe_success{job="links",unidade!="Monitor"}[1m])) == 0) * 0 + 1
+
+      - alert: MonitorSemRede
+        expr: monitor_sem_rede == 1
+        for: 1m
+        keep_firing_for: 5m
+        labels: { alarme: 'Monitor sem rede: alarmes das unidades suspensos', severidade: critica, unidade: 'Monitor', link: 'Rede deste PC' }
+
+  # ---- Ping pela VPN (suspensos enquanto o monitor estiver sem rede, e por mais 10 min) ----
+  - name: alarmes
+    interval: 15s
+    rules:
+      - alert: LinkFora
+        expr: >-
+          max_over_time(probe_success{job="links",unidade!="Monitor"}[1m]) < 1
+          unless on() (max_over_time(monitor_sem_rede[10m]) == 1)
+        for: 1m
+        keep_firing_for: 5m
+        labels: { alarme: 'Link fora do ar', severidade: critica }
+
+      - alert: PerdaPacotes
+        expr: >-
+          (1 - avg_over_time(probe_success{job="links",unidade!="Monitor"}[5m])) * 100 > 20
+          unless on() (max_over_time(monitor_sem_rede[10m]) == 1)
+        for: 2m
+        keep_firing_for: 5m
+        labels: { alarme: 'Perda de pacotes', severidade: alta }
+
+      - alert: LatenciaAlta
+        expr: >-
+          (avg_over_time((probe_icmp_duration_seconds{job="links",phase="rtt",unidade!="Monitor"} and on(instance) probe_success == 1)[5m:15s]) * 1000
+          > on(instance)
+          (link_limite_latencia_ms or on(instance) (max by(instance) (probe_success{job="links"}) * 0 + 150)))
+          unless on() (max_over_time(monitor_sem_rede[10m]) == 1)
+        for: 2m
+        keep_firing_for: 5m
+        labels: { alarme: 'Latencia alta', severidade: media }
+
+  # ---- Links de cada WAN medidos pelo Meraki ----
+  # O coletor guarda a ultima leitura boa por 15 min e o alarme segura mais 10 min,
+  # entao uma queda da internet deste PC nao gera "normalizado" falso.
+  - name: alarmes-meraki
+    interval: 30s
+    rules:
+      - alert: UplinkFora
+        expr: meraki_uplink_ativo == 0
+        for: 2m
+        keep_firing_for: 10m
+        labels: { alarme: 'Link fora do ar', severidade: critica }
+
+      - alert: UplinkPerda
+        expr: meraki_uplink_perda_5m_percent > 10
+        for: 5m
+        keep_firing_for: 10m
+        labels: { alarme: 'Perda de pacotes', severidade: alta }
+
+      - alert: UplinkLatencia
+        expr: meraki_uplink_latencia_5m_milissegundos > 150
+        for: 5m
+        keep_firing_for: 10m
+        labels: { alarme: 'Latencia alta', severidade: media }
+
+      # ---- Cuidados com a chave da API ----
+      - alert: MerakiChaveComPermissaoTotal
+        expr: meraki_chave_somente_leitura == 0
+        for: 5m
+        keep_firing_for: 30m
+        labels: { alarme: 'Chave da API com permissao total', severidade: critica, unidade: 'Monitor', link: 'Meraki' }
+
+      - alert: MerakiChaveAntiga
+        expr: meraki_chave_idade_dias > 180
+        for: 1h
+        keep_firing_for: 30m
+        labels: { alarme: 'Chave da API com mais de 180 dias', severidade: media, unidade: 'Monitor', link: 'Meraki' }
+
+      - alert: MerakiSemDados
+        expr: meraki_up == 0 or meraki_dados_idade_segundos > 900
+        for: 10m
+        keep_firing_for: 5m
+        labels: { alarme: 'Coletor sem dados do Meraki', severidade: media, unidade: 'Monitor', link: 'Meraki' }

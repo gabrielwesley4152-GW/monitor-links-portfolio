@@ -1,0 +1,30 @@
+# Para ativar o envio pelo Telegram:
+#  1. No Telegram, fale com @BotFather -> /newbot -> copie o TOKEN
+#  2. Adicione o bot no grupo da TI e mande uma mensagem qualquer no grupo
+#  3. Abra https://api.telegram.org/bot<TOKEN>/getUpdates e copie o "chat":{"id": ...}
+#     (grupo comeca com -100...)
+#  4. Preencha abaixo, renomeie este arquivo para contatos.yml e rode parar.ps1 + iniciar.ps1
+#
+# Tambem da pra configurar pela tela: Grafana -> Alerting -> Contact points
+# (logado como admin). Ai este arquivo nao e necessario.
+
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: Telegram TI
+    receivers:
+      - uid: telegram-ti
+        type: telegram
+        settings:
+          bottoken: COLE_O_TOKEN_AQUI
+          chatid: 'COLE_O_CHAT_ID_AQUI'
+          message: '{{ range .Alerts }}{{ if eq .Status "firing" }}🔴{{ else }}✅ NORMALIZADO -{{ end }} {{ .Annotations.summary }}{{ "\n" }}{{ end }}'
+
+policies:
+  - orgId: 1
+    receiver: Telegram TI
+    group_by: ['alertname', 'unidade', 'link']
+    group_wait: 30s
+    group_interval: 2m
+    repeat_interval: 1h

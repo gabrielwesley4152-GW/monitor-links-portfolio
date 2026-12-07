@@ -1,0 +1,18 @@
+# ============================================================
+#  LINKS MONITORADOS  -  edite aqui
+#  Unidade com 2 links = 2 blocos (link: Principal / Backup).
+#  O Prometheus rele este arquivo sozinho a cada 30s, nao precisa reiniciar.
+# ============================================================
+
+# Gateway desta rede (o MX da AL): mede so a rede local deste PC, nao a internet da AL.
+- targets: ['192.168.1.254']
+  labels: { unidade: 'Monitor', link: 'Rede local' }
+
+- targets: ['192.168.2.254']
+  labels: { unidade: 'CE', link: 'Principal' }
+
+- targets: ['192.168.3.254']
+  labels: { unidade: 'BA', link: 'Principal' }
+
+- targets: ['192.168.4.254']
+  labels: { unidade: 'PE', link: 'Principal' }

@@ -1,0 +1,43 @@
+# Teste das regras: bin\prometheus\promtool.exe test rules scripts\teste-alarmes.yml
+rule_files:
+  - ../config/alarmes.yml
+evaluation_interval: 15s
+tests:
+  # 1) a rede DESTE PC cai: tudo para de responder ao mesmo tempo
+  - interval: 15s
+    input_series:
+      - series: 'probe_success{job="links",unidade="Monitor",link="Rede local",instance="gw"}'
+        values: '1x8 0x40'
+      - series: 'probe_success{job="links",unidade="CE",link="Principal",instance="ce"}'
+        values: '1x8 0x40'
+      - series: 'probe_success{job="links",unidade="BA",link="Principal",instance="ba"}'
+        values: '1x8 0x40'
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: LinkFora
+        exp_alerts: []
+      - eval_time: 8m
+        alertname: PerdaPacotes
+        exp_alerts: []
+      - eval_time: 8m
+        alertname: MonitorSemRede
+        exp_alerts:
+          - exp_labels: { alertname: MonitorSemRede, alarme: 'Monitor sem rede: alarmes das unidades suspensos', severidade: critica, unidade: Monitor, link: 'Rede deste PC' }
+
+  # 2) so a CE cai (problema real na unidade): alarme normal da CE
+  - interval: 15s
+    input_series:
+      - series: 'probe_success{job="links",unidade="Monitor",link="Rede local",instance="gw"}'
+        values: '1x40'
+      - series: 'probe_success{job="links",unidade="CE",link="Principal",instance="ce"}'
+        values: '1x8 0x40'
+      - series: 'probe_success{job="links",unidade="BA",link="Principal",instance="ba"}'
+        values: '1x40'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: LinkFora
+        exp_alerts:
+          - exp_labels: { alertname: LinkFora, alarme: 'Link fora do ar', severidade: critica, job: links, unidade: CE, link: Principal, instance: ce }
+      - eval_time: 6m
+        alertname: MonitorSemRede
+        exp_alerts: []
