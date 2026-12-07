@@ -4,6 +4,8 @@ Monitoramento dos links de internet e VPN de empresas com várias filiais: **pin
 
 > Este projeto foi desenvolvido para uso real em uma empresa com quatro unidades em estados diferentes. Nesta versão pública, as unidades viraram U1 a U4, e domínios, IPs, seriais dos equipamentos e nomes das operadoras foram trocados por exemplos, e chaves e senhas não fazem parte do repositório.
 
+![Diagrama: arquitetura do Monitor de Links](docs/diagrama.svg)
+
 ## O problema
 
 Quando a internet de uma filial caía, a TI ficava sabendo pelo telefone. Não havia histórico para cobrar a operadora pelo SLA, e com dois links por unidade não dava para saber qual tinha caído: o firewall faz failover sozinho, e o ping continua respondendo pelo link reserva.
