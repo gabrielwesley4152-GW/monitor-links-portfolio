@@ -8,9 +8,9 @@ tests:
     input_series:
       - series: 'probe_success{job="links",unidade="Monitor",link="Rede local",instance="gw"}'
         values: '1x8 0x40'
-      - series: 'probe_success{job="links",unidade="CE",link="Principal",instance="ce"}'
+      - series: 'probe_success{job="links",unidade="U3",link="Principal",instance="u3"}'
         values: '1x8 0x40'
-      - series: 'probe_success{job="links",unidade="BA",link="Principal",instance="ba"}'
+      - series: 'probe_success{job="links",unidade="U2",link="Principal",instance="u2"}'
         values: '1x8 0x40'
     alert_rule_test:
       - eval_time: 8m
@@ -24,20 +24,20 @@ tests:
         exp_alerts:
           - exp_labels: { alertname: MonitorSemRede, alarme: 'Monitor sem rede: alarmes das unidades suspensos', severidade: critica, unidade: Monitor, link: 'Rede deste PC' }
 
-  # 2) so a CE cai (problema real na unidade): alarme normal da CE
+  # 2) so a U3 cai (problema real na unidade): alarme normal da U3
   - interval: 15s
     input_series:
       - series: 'probe_success{job="links",unidade="Monitor",link="Rede local",instance="gw"}'
         values: '1x40'
-      - series: 'probe_success{job="links",unidade="CE",link="Principal",instance="ce"}'
+      - series: 'probe_success{job="links",unidade="U3",link="Principal",instance="u3"}'
         values: '1x8 0x40'
-      - series: 'probe_success{job="links",unidade="BA",link="Principal",instance="ba"}'
+      - series: 'probe_success{job="links",unidade="U2",link="Principal",instance="u2"}'
         values: '1x40'
     alert_rule_test:
       - eval_time: 6m
         alertname: LinkFora
         exp_alerts:
-          - exp_labels: { alertname: LinkFora, alarme: 'Link fora do ar', severidade: critica, job: links, unidade: CE, link: Principal, instance: ce }
+          - exp_labels: { alertname: LinkFora, alarme: 'Link fora do ar', severidade: critica, job: links, unidade: U3, link: Principal, instance: u3 }
       - eval_time: 6m
         alertname: MonitorSemRede
         exp_alerts: []

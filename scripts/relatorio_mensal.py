@@ -38,7 +38,7 @@ SMTP_USUARIO = "suporte@empresa.com.br"
 REMETENTE = ("Monitor de Links", "suporte@empresa.com.br")
 DESTINATARIOS_PADRAO = "suporte@empresa.com.br"
 
-NOMES = {"AL": "Alagoas", "BA": "Bahia", "CE": "Ceara", "PE": "Pernambuco"}
+NOMES = {"U1": "Unidade 1", "U2": "Unidade 2", "U3": "Unidade 3", "U4": "Unidade 4"}
 FUSO = dt.timezone(dt.timedelta(hours=-3))  # horario de Brasilia
 
 

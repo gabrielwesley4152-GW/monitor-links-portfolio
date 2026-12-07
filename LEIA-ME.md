@@ -20,7 +20,7 @@ Depois abra http://localhost:3000. O dashboard "Links das Unidades" e a pagina i
 ## Configurar as unidades
 Edite `config\alvos.yml` e troque os IPs de exemplo pelos IPs reais. Nao precisa reiniciar nada: o Prometheus le o arquivo de novo em ate 30 s.
 
-## Links das operadoras pelo Meraki (AL: OperadoraA e OperadoraB)
+## Links das operadoras pelo Meraki (U1: OperadoraA e OperadoraB)
 O ping deste PC nao separa os links: o MX manda tudo pelo link principal, entao ate o gateway da OperadoraA responde passando pela OperadoraB.
 Por isso o status, a perda e a latencia de **cada WAN** vem do proprio Meraki: o MX pinga o 8.8.8.8 por cada link, e o coletor `scripts\meraki_exporter.py` le esses dados pela API.
 
@@ -29,7 +29,7 @@ Por isso o status, a perda e a latencia de **cada WAN** vem do proprio Meraki: o
 - **Alarmes:** `UplinkFora` (WAN failed ou not connected por 2 min), `UplinkPerda` (> 10% por 5 min), `UplinkLatencia` (> 150 ms por 5 min) e `MerakiSemDados` (API sem responder por 10 min). Ficam em `config\alarmes.yml`.
 - **Teste sem chave:** `set MERAKI_MOCK=1` e depois `python scripts\meraki_exporter.py --uma-vez`.
 
-Observacao: o alvo de ping "AL" (192.168.1.254) e o proprio MX desta rede, entao ele mede so a rede local. A internet da AL e medida pelo Meraki.
+Observacao: o alvo de ping "U1" (192.168.1.254) e o proprio MX desta rede, entao ele mede so a rede local. A internet da U1 e medida pelo Meraki.
 
 ### Chave da API: procedimento seguro
 1. No Meraki, **Organization -> Administrators -> Add admin**: crie uma **conta de servico** (ex.: `monitor@empresa.com.br`) com **Organization access: Read-only**. Nunca use a conta de uma pessoa nem uma conta com acesso total.
@@ -108,7 +108,7 @@ No Ubuntu, coloque o Grafana atras de um nginx com HTTPS e mude `cookie_secure =
 - Envia de `suporte@empresa.com.br` (servidor `smtp.seuprovedor.com.br:465`), configurado em `config\grafana.ini`.
 - A senha fica em `config\smtp_senha.txt`, e o `iniciar.ps1` le esse arquivo. Depois de trocar a senha, rode `parar.ps1` e `iniciar.ps1`.
 - Para mudar quem recebe, edite `addresses` em `provisioning\alerting\contatos.yml` (separe varios e-mails com `;`) e reinicie.
-- O assunto vem como `[ALARME] CE - Link FORA`. Quando o link volta, chega outro e-mail com `[NORMALIZADO]`. Se o alarme continuar ativo, o e-mail e repetido a cada 4 h.
+- O assunto vem como `[ALARME] U3 - Link FORA`. Quando o link volta, chega outro e-mail com `[NORMALIZADO]`. Se o alarme continuar ativo, o e-mail e repetido a cada 4 h.
 
 | Alerta | Dispara quando |
 |---|---|

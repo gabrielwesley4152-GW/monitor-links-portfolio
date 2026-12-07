@@ -2,7 +2,7 @@
 
 Monitoramento dos links de internet e VPN de empresas com várias filiais: **ping a cada 15 segundos**, status de cada operadora lido direto dos firewalls **Cisco Meraki**, painel no **Grafana**, alertas por e-mail separados por unidade e **relatório mensal** de disponibilidade.
 
-> Este projeto foi desenvolvido para uso real em uma empresa com quatro unidades (AL, BA, CE e PE). Nesta versão pública, domínios, IPs, seriais dos equipamentos e nomes das operadoras foram trocados por exemplos, e chaves e senhas não fazem parte do repositório.
+> Este projeto foi desenvolvido para uso real em uma empresa com quatro unidades em estados diferentes. Nesta versão pública, as unidades viraram U1 a U4, e domínios, IPs, seriais dos equipamentos e nomes das operadoras foram trocados por exemplos, e chaves e senhas não fazem parte do repositório.
 
 ## O problema
 

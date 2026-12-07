@@ -2,9 +2,9 @@
   "_comentario": "Equipamentos Meraki monitorados pela API. A chave da API fica em config/meraki_api_key.txt (nao aqui). org_id vazio = descobre sozinho se a chave tiver acesso a uma so organizacao. Status 'ready' (link reserva pronto) conta como ativo.",
   "org_id": "",
   "dispositivos": {
-    "Q2XX-AAAA-0001": { "unidade": "AL", "uplinks": { "wan1": "OperadoraA", "wan2": "OperadoraB" } },
-    "Q2XX-AAAA-0002": { "unidade": "CE", "uplinks": { "wan1": "OperadoraC", "wan2": "OperadoraD" } },
-    "Q2XX-AAAA-0003": { "unidade": "BA", "uplinks": { "wan1": "OperadoraA", "wan2": "OperadoraE" } },
-    "Q2XX-AAAA-0004": { "unidade": "PE", "uplinks": { "wan1": "OperadoraF", "wan2": "OperadoraG" } }
+    "Q2XX-AAAA-0001": { "unidade": "U1", "uplinks": { "wan1": "OperadoraA", "wan2": "OperadoraB" } },
+    "Q2XX-AAAA-0002": { "unidade": "U3", "uplinks": { "wan1": "OperadoraC", "wan2": "OperadoraD" } },
+    "Q2XX-AAAA-0003": { "unidade": "U2", "uplinks": { "wan1": "OperadoraA", "wan2": "OperadoraE" } },
+    "Q2XX-AAAA-0004": { "unidade": "U4", "uplinks": { "wan1": "OperadoraF", "wan2": "OperadoraG" } }
   }
 }

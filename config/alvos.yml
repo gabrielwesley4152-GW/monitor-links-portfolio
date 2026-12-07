@@ -4,15 +4,15 @@
 #  O Prometheus rele este arquivo sozinho a cada 30s, nao precisa reiniciar.
 # ============================================================
 
-# Gateway desta rede (o MX da AL): mede so a rede local deste PC, nao a internet da AL.
+# Gateway desta rede (o MX da U1): mede so a rede local deste PC, nao a internet da U1.
 - targets: ['192.168.1.254']
   labels: { unidade: 'Monitor', link: 'Rede local' }
 
 - targets: ['192.168.2.254']
-  labels: { unidade: 'CE', link: 'Principal' }
+  labels: { unidade: 'U3', link: 'Principal' }
 
 - targets: ['192.168.3.254']
-  labels: { unidade: 'BA', link: 'Principal' }
+  labels: { unidade: 'U2', link: 'Principal' }
 
 - targets: ['192.168.4.254']
-  labels: { unidade: 'PE', link: 'Principal' }
+  labels: { unidade: 'U4', link: 'Principal' }

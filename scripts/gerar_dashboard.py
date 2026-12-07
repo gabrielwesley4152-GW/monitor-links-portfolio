@@ -8,12 +8,12 @@ CINZA, AMBAR, VERMELHO, AZUL, BRANCO, FAIXA = "#8a8c92", "#d9a441", "#e5566f", "
 
 
 def L(x):
-    """Rotulo 'linha': 'CE VPN' para o ping pela VPN, 'CE OperadoraD' para cada WAN do Meraki."""
+    """Rotulo 'linha': 'U3 VPN' para o ping pela VPN, 'U3 OperadoraD' para cada WAN do Meraki."""
     return (f'label_replace(label_join({x}, "linha", " ", "unidade", "link"), '
             f'"linha", "$1 VPN", "linha", "(.+) Principal")')
 
 
-PING = 'job="links",unidade!~"Monitor|AL"'  # AL nao tem ping de VPN: o 192.168.1.254 e a rede local deste PC (Monitor)
+PING = 'job="links",unidade!~"Monitor|U1"'  # U1 nao tem ping de VPN: o 192.168.1.254 e a rede local deste PC (Monitor)
 UMA = 'and on(linha) label_replace(vector(1), "linha", "$linha", "", "")'  # filtra pela variavel
 
 
@@ -62,7 +62,7 @@ hist = {
     "D": f'max by(linha, alarme) ({L(AF)})',
 }
 
-nomes_linha = {"AL OperadoraA": "AL  OperadoraA", "AL OperadoraB": "AL  OperadoraB", "BA": "BA  Bahia", "CE": "CE  Ceara", "PE": "PE  Pernambuco"}
+nomes_linha = {"U1 OperadoraA": "U1  OperadoraA", "U1 OperadoraB": "U1  OperadoraB", "U2": "U2  Unidade 2", "U3": "U3  Unidade 3", "U4": "U4  Unidade 4"}
 
 paineis = [
     {   # titulo: a pergunta da tela

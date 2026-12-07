@@ -65,7 +65,7 @@ if ((Test-Path $chave) -and (Get-Item $chave).Length -gt 0) {
         } else { Write-Host '[!] Python nao encontrado: coletor Meraki nao iniciado.' -ForegroundColor Yellow }
     }
 } else {
-    Write-Host '[!] config\meraki_api_key.txt vazio: links OperadoraA/OperadoraB da AL nao serao coletados.' -ForegroundColor Yellow
+    Write-Host '[!] config\meraki_api_key.txt vazio: links OperadoraA/OperadoraB da U1 nao serao coletados.' -ForegroundColor Yellow
 }
 
 $ip = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.*' } | Select-Object -First 1).IPAddress
